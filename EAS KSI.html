@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Enkripsi dan Dekripsi Pesan</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+            margin: 1;
+            padding: 40px 20px;
+            background: #d8e2f0;
+            color: #223A5E;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: auto;
+        }
+
+        /* HEADER */
+        .header {
+            background: #223A5E;
+            padding: 30px 25px;
+            border-radius: 15px;
+            text-align: center;
+            color: white;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(37, 75, 131, 0.15);
+        }
+
+        .header h1 {
+            color: white;
+            margin: 0 0 12px;
+            font-size: 30px;
+        }
+
+        .header p {
+            color: #e8efff;
+            margin: 0;
+            font-size: 15px;
+        }
+
+        /* INPUT CARD */
+        .input-card {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 5px 20px rgba(39, 76, 130, 0.07);
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 9px;
+            margin-top: 12px;
+        }
+
+        textarea,
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d5deeb;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+            transition: 0.2s;
+        }
+
+        textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        input {
+            max-width: 180px;
+        }
+
+        textarea:focus,
+        input:focus {
+            outline: none;
+            border-color: #223A5E;
+            box-shadow: 0 0 0 3px rgba(50, 103, 201, 0.1);
+        }
+
+        /* PROCESS CARD */
+        .process-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+
+        .process-card {
+            background: white;
+            padding: 23px;
+            border-radius: 14px;
+            box-shadow: 0 5px 20px rgba(39, 76, 130, 0.07);
+        }
+
+        .process-card h2 {
+            color: #223A5E;
+            font-size: 21px;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        /* BUTTON */
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: #223A5E;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 8px 0 18px;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #223A5E;
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        /* RESULT */
+        .result-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .result {
+            background: #D0E1F2;
+            border: 1px solid #134293;
+            border-radius: 9px;
+            padding: 18px;
+            min-height: 100px;
+            text-align: right;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+            line-height: 1.6;
+            color: #254b83;
+        }
+
+        .status {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 10px;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 650px) {
+            .process-container {
+                grid-template-columns: 1fr;
+            }
+
+            body {
+                padding: 25px 14px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- HEADER -->
+    <div class="header">
+
+        <h1>Enkripsi dan Dekripsi Pesan</h1>
+
+        <p>
+            Program sederhana untuk mengubah pesan menjadi teks terenkripsi.
+        </p>
+
+    </div>
+
+    <!-- INPUT PESAN -->
+    <div class="input-card">
+
+        <label for="plainText">
+            Pesan asli:
+        </label>
+
+        <textarea
+            id="plainText"
+            placeholder="Masukkan pesan yang ingin diubah..."
+        ></textarea>
+
+        <label for="key">
+            Masukkan angka kunci (1–25):
+        </label>
+
+        <input
+            type="number"
+            id="key"
+            min="1"
+            max="25"
+            value="1"
+        >
+
+    </div>
+
+    <!-- ENKRIPSI DAN DEKRIPSI -->
+    <div class="process-container">
+
+        <!-- CARD ENKRIPSI -->
+        <div class="process-card">
+
+            <h2>Enkripsi Pesan</h2>
+
+            <button onclick="encryptMessage()">
+                Enkripsi Pesan
+            </button>
+
+            <div class="result-title">
+                Hasil Enkripsi (Ciphertext)
+            </div>
+
+            <div id="cipherText" class="result"></div>
+
+            <div id="encryptStatus" class="status"></div>
+
+        </div>
+
+        <!-- CARD DEKRIPSI -->
+        <div class="process-card">
+
+            <h2>Dekripsi Pesan</h2>
+
+            <button onclick="decryptMessage()">
+                Dekripsi Pesan
+            </button>
+
+            <div class="result-title">
+                Hasil Dekripsi (Plaintext)
+            </div>
+
+            <div id="decryptedText" class="result"></div>
+
+            <div id="decryptStatus" class="status"></div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    // MENYIMPAN HASIL ENKRIPSI
+    let encryptedMessage = "";
+    let encryptedKey = null;
+
+
+    // FUNGSI CAESAR CIPHER
+    function caesarCipher(text, shift) {
+
+        return text.split("").map(function(character) {
+
+            const code = character.charCodeAt(0);
+
+            // Huruf besar
+            if (code >= 65 && code <= 90) {
+
+                return String.fromCharCode(
+                    (code - 65 + shift + 26) % 26 + 65
+                );
+
+            }
+
+            // Huruf kecil
+            if (code >= 97 && code <= 122) {
+
+                return String.fromCharCode(
+                    (code - 97 + shift + 26) % 26 + 97
+                );
+
+            }
+
+            // Spasi dan simbol tidak berubah
+            return character;
+
+        }).join("");
+
+    }
+
+    // VALIDASI INPUT
+    function getValidInput() {
+
+        const message =
+            document.getElementById("plainText").value;
+
+        const key =
+            Number(document.getElementById("key").value);
+
+        if (message.trim() === "") {
+
+            alert("Pesan asli harus diisi terlebih dahulu.");
+
+            return null;
+
+        }
+
+        if (!Number.isInteger(key) || key < 1 || key > 25) {
+
+            alert("Angka kunci harus antara 1 sampai 25.");
+
+            return null;
+
+        }
+
+        return {
+            message: message,
+            key: key
+        };
+
+    }
+
+    // PROSES ENKRIPSI
+    function encryptMessage() {
+
+        const input = getValidInput();
+
+        if (!input) return;
+
+        // Mengubah plaintext menjadi ciphertext
+        encryptedMessage = caesarCipher(
+            input.message,
+            input.key
+        );
+
+        // Menyimpan kunci yang digunakan
+        encryptedKey = input.key;
+
+        // Menampilkan hasil enkripsi
+        document.getElementById("cipherText").textContent =
+            encryptedMessage;
+
+        document.getElementById("encryptStatus").textContent =
+            "Enkripsi berhasil dilakukan.";
+
+        // Mengosongkan hasil dekripsi sebelumnya
+        document.getElementById("decryptedText").textContent = "";
+
+        document.getElementById("decryptStatus").textContent = "";
+
+    }
+
+
+    // PROSES DEKRIPSI
+    function decryptMessage() {
+
+        // Memastikan enkripsi sudah dilakukan
+        if (encryptedMessage === "") {
+
+            alert("Lakukan enkripsi terlebih dahulu.");
+
+            return;
+
+        }
+
+        // Menggunakan ciphertext hasil enkripsi
+        // dan kunci yang sama saat proses enkripsi
+        const decrypted = caesarCipher(
+            encryptedMessage,
+            -encryptedKey
+        );
+
+        // Menampilkan hasil dekripsi
+        document.getElementById("decryptedText").textContent =
+            decrypted;
+
+        document.getElementById("decryptStatus").textContent =
+            "Dekripsi berhasil dilakukan.";
+
+    }
+
+</script>
+
+</body>
+</html>
